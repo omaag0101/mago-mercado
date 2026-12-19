@@ -829,7 +829,7 @@ async function mercadoDeck(ARG) {
       res.uso.regra = { ...regra, faltou: faltouRegra, fonte: fonteUso, nVendas: vBase.length };
       if (alt && altPorque === 'custo-benefício') x2 += ` Melhor custo-benefício: o de ${alt.vendedor} (${fmtM(alt.custoBase)}, ${alt.forcaRealPct >= 0 ? alt.forcaRealPct + '% mais' : Math.abs(alt.forcaRealPct) + '% menos'} força): paga menos por ponto de força. Veja o quadro "Anúncio melhor" no topo.${alt.foraSaldo ? ' Está acima do seu saldo atual.' : ''}`;
       if (!altBarato && alt && altPorque === 'mais forte') x2 += ` Se quiser mais força: o de ${alt.vendedor} é ${alt.forcaRealPct}% mais forte por custo parecido.`;
-      if (res.esteEhMelhor && !(outInfo && !outInfo.bom)) x2 += ` Entre os ${op.length} anúncios lidos, este está entre os melhores da faixa de preço dele em custo-benefício (menos ouro/gemas por ponto de força).`;
+      if (res.esteEhMelhor && !(outInfo && !outInfo.bom) && !(diffUso != null && diffUso > 25)) x2 += ` Entre os ${op.length} anúncios lidos, este está entre os melhores da faixa de preço dele em custo-benefício (menos ouro/gemas por ponto de força).`;
       res.uso.melhorQueEste = !!alt;
       res.uso.semBase = semBase;
       if (op.length < 5) x2 += !listouAgora
@@ -1175,6 +1175,12 @@ function umEm(s) {
       h += `<div class="mk-melhor"><div class="mk-melhor-t"><b>${r.uso ? 'Opção melhor no seu saldo' : (b.preco > a.preco ? 'Melhor custo-benefício' : 'Anúncio melhor')}</b>${dif != null && dif > 0 ? `<i class="v">${dif}% mais barato que este</i>` : dif != null && dif < 0 ? `<i class="r">${-dif}% mais caro que este</i>` : ''}</div>
         <div class="mk-comp">${linha('este', 'Este anúncio', a, esc(a.nome || ''), a.preco, a.valor)}${linha('melhor', esc(b.vendedor || 'Melhor'), cb.stats ? cb : b, esc((cb && cb.nome) || b.nome || ''), b.preco, b.valor)}</div>
         ${b.foraSaldo ? '<small class="mk-achar-c" style="color:#ffc83d">Está acima do seu saldo atual: serve de referência do que seria melhor.</small>' : ''}${b.comoAchar ? `<small class="mk-achar-c">${esc(b.comoAchar)}</small>` : ''}</div>`;
+    }
+    else if (r.modo === 'compra' && r.esteEhMelhor && r.atual && (r.uso ? (r.uso.diffUso != null && r.uso.diffUso > 25) : (r.recomendacao && r.recomendacao.cor === 'r'))) {
+      // melhor entre os lidos, mas acima do preço real de venda: NÃO é selo de compra
+      const dfc = r.uso && r.uso.diffUso != null ? r.uso.diffUso : null;
+      h += `<div class="mk-melhor"><div class="mk-melhor-t"><b style="color:#ffc83d">⚠ Menos pior entre os lidos, mas está caro</b></div>
+        <small class="mk-achar-c" style="color:#ffc83d">${dfc != null ? 'Está ' + dfc + '% acima do que parecidos realmente venderam. ' : 'O preço está acima do que parecidos venderam. '}Entre os ${r.nComparados} anúncios lidos nenhum tem custo-benefício melhor, mas todos estão acima do preço de venda real. Vale esperar baixar ou procurar mais barato.</small></div>`;
     }
     else if (r.modo === 'compra' && r.esteEhMelhor && r.atual) {
       const T0 = r.tres, pe = r.atual.preco || 0;
