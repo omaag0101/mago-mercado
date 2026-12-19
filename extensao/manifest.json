@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Mago Mercado (PokeIdle)",
+  "version": "1.2.0",
+  "description": "Painel de compra e venda do PokeIdle. Só lê e sugere; não compra, não anuncia, não clica.",
+  "icons": {
+    "16": "icones/icone16.png",
+    "48": "icones/icone48.png",
+    "128": "icones/icone128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://pokeidle.io/*"
+      ],
+      "js": [
+        "mago-mercado.user.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    }
+  ]
+}
